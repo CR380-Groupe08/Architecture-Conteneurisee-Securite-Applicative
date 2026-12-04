@@ -17,7 +17,6 @@ def get_db_connection():
         password=password
     )
     return conn
-    )
 
 def init_db():
     try:
