@@ -20,19 +20,73 @@ Déploiement et durcissement d'une infrastructure multi-tiers combinant Flask, l
    cd Architecture-Conteneurisee-Securite-Applicative
    ```
 
-2. **Configurer les variables d'environnement :**
+2. **Créer le fichier `.env` depuis le gabarit :**
    ```bash
+   # Linux / macOS / Git Bash
    cp .env.exemple .env
-   ```
-   *(Optionnel : modifiez `POSTGRES_PASSWORD` dans `.env` avant le premier démarrage.)*
 
-3. **Construire et démarrer les conteneurs :**
+   # Windows (PowerShell)
+   Copy-Item .env.exemple .env
+   ```
+
+3. **Personnaliser `POSTGRES_PASSWORD` (sécurité — prévention CWE-1392) :**
+   Ouvrez `.env` et remplacez la valeur d'exemple `ChangerCeMotDePasse2026!` par un mot de passe unique de votre choix (sans espace autour du `=`).
+
+   > **Pourquoi ne pas garder le mot de passe d'exemple ? (Facteur humain & CWE-1392)**  
+   > À l'image des mots de passe par défaut sur les routeurs ou objets connectés, conserver une valeur publique issue d'un gabarit expose l'application à la vulnérabilité **CWE-1392 (*Use of Default Credentials*)** : toute personne ayant accès au dépôt connaîtrait l'identifiant d'accès à la base de données. Par mesure de sécurité, `app.py` bloque volontairement toute connexion SQL tant que `ChangerCeMotDePasse2026!` n'a pas été remplacé.
+
+   > **À quel moment le mot de passe devient-il obligatoire ?**  
+   > - **Sans mot de passe personnalisé :** la construction des images, le démarrage des conteneurs, l'isolation réseau (`backend_net`), l'exécution sous `appuser` et la reprise après crash (`restart: always`) fonctionnent.  
+   > - **Dès qu'une connexion à PostgreSQL est requise :** la sonde de santé HTTP de `cr380-api` et les routes `GET /`, `POST /notes` et `GET /notes` exigent un mot de passe personnalisé valide.  
+   > - **Gestion du volume `pgdata` :** PostgreSQL n'enregistre `POSTGRES_PASSWORD` qu'à la **première création** du volume `pgdata`. Si vous avez démarré la pile avant de personnaliser `.env`, réinitialisez le volume avec `docker compose down -v` avant de relancer.
+
+4. **Construire et démarrer les conteneurs :**
    ```bash
    docker compose up -d --build
    ```
 
-## Validation et arrêt
+## Validation fonctionnelle et tests de sécurité
 
-- **État de l'API et connexion PostgreSQL :** `http://localhost:8080/`
-- **Gestion des notes (`GET` / `POST`) :** `http://localhost:8080/notes`
-- **Arrêter l'infrastructure :** `docker compose down` (ajouter `-v` pour réinitialiser le volume de données)
+### 1. Santé des conteneurs et serveur WSGI Gunicorn
+```bash
+docker compose ps
+docker logs cr380-api
+```
+- `cr380-api` et `cr380-db` doivent afficher le statut **`(healthy)`** (sondes HTTP sur `/` et `pg_isready` sur PostgreSQL).
+- Les journaux confirment le démarrage de **Gunicorn** (processus maître + 2 *workers* sur le port interne `5000`, exposé sur `8080`).
+
+### 2. Communication API et persistance des données
+```bash
+# Vérifier la connexion à PostgreSQL
+curl http://localhost:8080/
+
+# Insérer puis relire une note
+curl -X POST http://localhost:8080/notes \
+  -H "Content-Type: application/json" \
+  -d '{"contenu": "Test de persistance CR380"}'
+curl http://localhost:8080/notes
+
+# Tester la survie des données après recréation des conteneurs
+docker compose down
+docker compose up -d
+curl http://localhost:8080/notes
+```
+
+### 3. Preuves de durcissement et d'auto-guérison
+```bash
+# Moindre privilège : doit retourner "appuser" (non-root)
+docker inspect cr380-api --format='{{.Config.User}}'
+
+# Isolation réseau : doit retourner "true" (base de données inaccessible depuis l'hôte)
+docker network inspect architecture-conteneurisee-securite-applicative_backend_net --format='{{.Internal}}'
+
+# Résilience (restart: always) : simuler un crash applicatif interne
+docker exec -it cr380-api sh -c "kill 1"
+docker compose ps
+```
+
+## Arrêt et nettoyage
+
+- **Arrêter les conteneurs en conservant les données :** `docker compose down`
+- **Arrêter et supprimer le volume PostgreSQL :** `docker compose down -v`
+
