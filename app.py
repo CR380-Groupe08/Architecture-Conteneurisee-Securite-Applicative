@@ -9,7 +9,7 @@ def get_db_connection():
         host=os.environ.get("DB_HOST", "db"),
         database=os.environ.get("POSTGRES_DB", "app_db"),
         user=os.environ.get("POSTGRES_USER", "app_user"),
-        password=os.environ.get("POSTGRES_PASSWORD", "SuperSecretPass2026!")
+        password=os.environ.get("POSTGRES_PASSWORD")
     )
 
 def init_db():
