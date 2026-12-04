@@ -1,9 +1,21 @@
 # Architecture Conteneurisée & Sécurité Applicative
 
-CR380 Virtualisation, Polytechnique Montréal.  
-Martin Nguetsop, Catherine Brousseau, Mathieu Croisetière et Michel Arno Toumfeu.
+CR380 Virtualisation, Polytechnique Montréal.
 
 Déploiement et durcissement d'une infrastructure multi-tiers combinant Flask, le serveur WSGI Gunicorn et PostgreSQL sous Docker Compose.
+
+## Présentation du projet (CR380 – Automne 2026)
+
+* **Capsule vidéo (YouTube) :** [Regarder la présentation et la démonstration (14 min 50)](https://youtu.be/_hZUw74dt38)
+* **Support de présentation (PDF) :** [CR380_Groupe08_Presentation.pdf](docs/CR380_Groupe08_Presentation.pdf)
+
+### Équipe de réalisation – Groupe 8
+* Catherine Brousseau
+* Martin Nguetsop
+* Mathieu Croisetière
+* Michel Arno Toumfeu
+
+**Enseignants :** Francis Wanko-Naa & Riadh Mansouri
 
 ## Prérequis
 
