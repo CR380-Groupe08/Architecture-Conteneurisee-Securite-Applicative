@@ -9,6 +9,7 @@ Déploiement et durcissement d'une infrastructure multi-tiers combinant Flask, l
 
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) (ou Docker Engine avec le plugin **Docker Compose v2**)
 - Git
+- **curl** (inclus sous Linux, macOS et Windows 10/11) ou **PowerShell** (`Invoke-RestMethod`) pour tester les routes HTTP de l'API
 
 *(Aucune installation locale de Python ou PostgreSQL n'est requise sur la machine hôte.)*
 
@@ -16,7 +17,7 @@ Déploiement et durcissement d'une infrastructure multi-tiers combinant Flask, l
 
 1. **Cloner le dépôt et accéder au répertoire :**
    ```bash
-   git clone [https://github.com/CR380-Groupe08/Architecture-Conteneurisee-Securite-Applicative.git](https://github.com/CR380-Groupe08/Architecture-Conteneurisee-Securite-Applicative.git)
+   git clone https://github.com/CR380-Groupe08/Architecture-Conteneurisee-Securite-Applicative.git
    cd Architecture-Conteneurisee-Securite-Applicative
    ```
 
@@ -56,6 +57,8 @@ docker logs cr380-api
 - Les journaux confirment le démarrage de **Gunicorn** (processus maître + 2 *workers* sur le port interne `5000`, exposé sur `8080`).
 
 ### 2. Communication API et persistance des données
+
+**Sous Linux / macOS / Git Bash (`curl`) :**
 ```bash
 # Vérifier la connexion à PostgreSQL
 curl http://localhost:8080/
@@ -70,6 +73,24 @@ curl http://localhost:8080/notes
 docker compose down
 docker compose up -d
 curl http://localhost:8080/notes
+```
+
+**Sous Windows (`PowerShell`) :**
+*(Note : `curl` fonctionne directement sous PowerShell 7+, `cmd.exe` et Git Bash ; sous Windows PowerShell 5.1, `curl` est un alias de `Invoke-WebRequest`. Si vous utilisez `curl.exe` sous Windows, veillez à échapper les guillemets du JSON avec `\"` et à adapter les sauts de ligne ; `Invoke-RestMethod` ci-dessous évite ces contraintes d'échappement.)*
+```powershell
+# Vérifier la connexion à PostgreSQL
+Invoke-RestMethod -Uri "http://localhost:8080/"
+
+# Insérer puis relire une note
+Invoke-RestMethod -Method Post -Uri "http://localhost:8080/notes" `
+  -ContentType "application/json; charset=utf-8" `
+  -Body '{"contenu": "Test de persistance CR380"}'
+Invoke-RestMethod -Uri "http://localhost:8080/notes"
+
+# Tester la survie des données après recréation des conteneurs
+docker compose down
+docker compose up -d
+Invoke-RestMethod -Uri "http://localhost:8080/notes"
 ```
 
 ### 3. Preuves de durcissement et d'auto-guérison
