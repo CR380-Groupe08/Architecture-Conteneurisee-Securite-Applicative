@@ -22,6 +22,7 @@ Déploiement et durcissement d'une infrastructure multi-tiers combinant Flask, l
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) (ou Docker Engine avec le plugin **Docker Compose v2**)
 - Git
 - **curl** (inclus sous Linux, macOS et Windows 10/11) ou **PowerShell** (`Invoke-RestMethod`) pour tester les routes HTTP de l'API
+- Le port hôte **`8080`** libre (aucun autre service ou ancien conteneur ne doit déjà écouter sur `localhost:8080`)
 
 *(Aucune installation locale de Python ou PostgreSQL n'est requise sur la machine hôte.)*
 
