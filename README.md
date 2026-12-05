@@ -58,6 +58,13 @@ Déploiement et durcissement d'une infrastructure multi-tiers combinant Flask, l
    ```bash
    docker compose up -d --build
    ```
+   > **En cas de conflit sur le port `8080` (`port is already allocated`) :**  
+   > Repérez le conteneur qui occupe déjà le port et arrêtez-le avant de relancer la pile :
+   > ```bash
+   > docker ps --filter "publish=8080"
+   > docker stop <NOM_OU_ID_DU_CONTENEUR>
+   > ```
+   > *(Vous pouvez aussi changer le port exposé sur l'hôte dans `docker-compose.yml`, par exemple `"8081:5000"`.)*
 
 ## Validation fonctionnelle et tests de sécurité
 
