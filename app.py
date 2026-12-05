@@ -5,12 +5,18 @@ from flask import Flask, jsonify, request
 app = Flask(__name__)
 
 def get_db_connection():
-    return psycopg2.connect(
+    password = os.environ.get("POSTGRES_PASSWORD", "")
+    if password in {"", "ChangerCeMotDePasse2026!", "SuperSecretPass2026!"}:
+        raise RuntimeError(
+            "Sécurité (CWE-1392) : remplacez le mot de passe par défaut dans .env avant d'utiliser la base de données."
+        )
+    conn = psycopg2.connect(
         host=os.environ.get("DB_HOST", "db"),
         database=os.environ.get("POSTGRES_DB", "app_db"),
         user=os.environ.get("POSTGRES_USER", "app_user"),
-        password=os.environ.get("POSTGRES_PASSWORD", "SuperSecretPass2026!")
+        password=password
     )
+    return conn
 
 def init_db():
     try:
