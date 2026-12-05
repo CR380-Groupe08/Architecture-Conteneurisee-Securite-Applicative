@@ -84,6 +84,7 @@ curl http://localhost:8080/notes
 # Tester la survie des données après recréation des conteneurs
 docker compose down
 docker compose up -d
+sleep 3
 curl http://localhost:8080/notes
 ```
 
@@ -102,6 +103,7 @@ Invoke-RestMethod -Uri "http://localhost:8080/notes"
 # Tester la survie des données après recréation des conteneurs
 docker compose down
 docker compose up -d
+Start-Sleep -Seconds 3
 Invoke-RestMethod -Uri "http://localhost:8080/notes"
 ```
 
@@ -117,6 +119,9 @@ docker network inspect architecture-conteneurisee-securite-applicative_backend_n
 docker exec -it cr380-api sh -c "kill 1"
 docker compose ps
 ```
+> **Notes d'exécution :**
+> - Sous **Windows PowerShell 5.1**, `git` et `docker compose` écrivent leur progression sur le flux d'erreur standard (`stderr`), ce qui génère des encadrés rouges (`NativeCommandError`) sans affecter le succès des opérations.
+> - Immédiatement après `kill 1`, `docker compose ps` affiche brièvement `cr380-api` à l'état `Up X seconds (health: starting)` le temps que la première sonde de santé HTTP valide le redémarrage.
 
 ## Arrêt et nettoyage
 
