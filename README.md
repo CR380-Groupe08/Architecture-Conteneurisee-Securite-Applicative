@@ -137,3 +137,5 @@ docker compose ps
 - **Arrêter les conteneurs en conservant les données :** `docker compose down`
 - **Arrêter et supprimer le volume PostgreSQL :** `docker compose down -v`
 
+[![Simulation pas à pas dans le terminal](docs/CR380_Groupe08_Simulation_Terminal.gif)](https://youtu.be/fMqA9sxFBAw)
+*Cliquez sur l'animation pour ouvrir la démonstration complète en HD sur YouTube (3 min 30).*
