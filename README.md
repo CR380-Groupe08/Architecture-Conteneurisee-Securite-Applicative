@@ -6,7 +6,8 @@ Déploiement et durcissement d'une infrastructure multi-tiers combinant Flask, l
 
 ## Présentation du projet (CR380 – Automne 2026)
 
-* **Capsule vidéo (YouTube) :** [Regarder la présentation et la démonstration (14 min 44)](https://youtu.be/ilwhMW0IJzY)
+* **Capsule vidéo de présentation (YouTube) :** [Regarder la présentation et la démonstration (14 min 44)](https://youtu.be/ilwhMW0IJzY)
+* **Capsule vidéo de simulation dans le terminal Powershell 7.6.10 (YouTube) :** [Regarder la simulation dans le terminal (5 min 55)](https://youtu.be/fMqA9sxFBAw)
 * **Support de présentation (PDF) :** [CR380_Groupe08_Presentation.pdf](docs/CR380_Groupe08_Presentation.pdf)
 
 ### Équipe de réalisation – Groupe 8
